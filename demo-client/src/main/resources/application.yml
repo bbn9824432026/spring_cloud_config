@@ -7,7 +7,9 @@ spring:
   profiles:
     active: dev                     # {profile} sent to the server -> demo-dev.yml
   config:
-    import: "configserver:http://localhost:8888"   # no optional: -> startup fails if the server is unreachable
+    import:
+      - "lab:hello-from-loader"
+      - "configserver:http://localhost:8888"   # no optional: -> startup fails if the server is unreachable
   cloud:
     config:
       label: main                   # {label}; ignored by the native backend
@@ -28,7 +30,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: refresh,health     # health adds the config server check
+        include: refresh,health,env     # health adds the config server check
   endpoint:
     health:
       show-details: always          # show the configServer component

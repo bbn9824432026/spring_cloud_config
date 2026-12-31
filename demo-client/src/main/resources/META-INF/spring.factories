@@ -1,0 +1,2 @@
+org.springframework.boot.context.config.ConfigDataLocationResolver=com.bbn.democlient.LabConfigDataLocationResolver
+org.springframework.boot.context.config.ConfigDataLoader=com.bbn.democlient.LabConfigDataLoader
