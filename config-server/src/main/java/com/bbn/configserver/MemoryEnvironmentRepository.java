@@ -20,6 +20,9 @@ class MemoryEnvironmentRepository implements EnvironmentRepository, Ordered {
         values.put("lab.application", application);
         values.put("lab.profile", profile);
         values.put("lab.label", label);
+        values.put("greeting", "hello from memory resource");
+        values.put("demo.timeout", 30);
+        values.put("demo.debug", true);
         environment.add(new PropertySource("memory", values));
         return environment;
     }

@@ -1,0 +1,3 @@
+hello={greeting}
+timeout={demo.timeout}
+debug={demo.debug}
