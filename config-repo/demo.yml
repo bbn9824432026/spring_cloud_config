@@ -1,0 +1,3 @@
+greeting: hello from demo.yml
+demo:
+  timeout: 30

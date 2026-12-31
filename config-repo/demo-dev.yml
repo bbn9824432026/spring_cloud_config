@@ -1,0 +1,3 @@
+greeting: hello from demo-dev.yml
+demo:
+  debug: true
