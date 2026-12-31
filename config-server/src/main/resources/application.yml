@@ -4,10 +4,12 @@ server:
 spring:
   application:
     name: config-server
-  profiles:
-    active: native                  # serve files from disk instead of git
   cloud:
     config:
       server:
-        native:
-          search-locations: file:../config-repo   # relative to the module folder
+        git:
+          uri: file:${user.dir}/../config-clone   # a separate clone of this project; the server pulls into it
+          search-paths: config-repo         # folder inside the repo that holds the files
+          default-label: main               # branch used when the client sends no label
+          clone-on-start: true              # clone at startup, so errors show immediately
+          refresh-rate: 0                   # seconds between fetches; 0 = fetch on every request
