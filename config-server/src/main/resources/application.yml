@@ -21,5 +21,9 @@ spring:
           default-label: main               # branch used when the client sends no label
           clone-on-start: true              # clone at startup, so errors show immediately
           refresh-rate: 0                   # seconds between fetches; 0 = fetch on every request
+          timeout: 5                        # JGit HTTP transport timeout
+          force-pull: true                  # reset local changes to the remote branch
+          skip-ssl-validation: false        # do not disable TLS validation in this lab
+          ignore-local-ssh-settings: false  # use JGit properties instead of local SSH
         overrides:
           demo.timeout: 5                   # sent to every client; beats demo.yml and demo-dev.yml
