@@ -4,6 +4,11 @@ server:
 encrypt:
   key: lab-encryption-key-32-characters-long
 
+lab:
+  memory:
+    enabled: true
+    greeting: hello from auto-config
+
 spring:
   application:
     name: config-server

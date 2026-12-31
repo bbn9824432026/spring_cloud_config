@@ -7,10 +7,13 @@ import org.springframework.cloud.config.environment.Environment;
 import org.springframework.cloud.config.environment.PropertySource;
 import org.springframework.cloud.config.server.environment.EnvironmentRepository;
 import org.springframework.core.Ordered;
-import org.springframework.stereotype.Component;
-
-@Component
 class MemoryEnvironmentRepository implements EnvironmentRepository, Ordered {
+
+    private final LabMemoryProperties properties;
+
+    MemoryEnvironmentRepository(LabMemoryProperties properties) {
+        this.properties = properties;
+    }
 
     @Override
     public Environment findOne(String application, String profile, String label) {
@@ -20,7 +23,7 @@ class MemoryEnvironmentRepository implements EnvironmentRepository, Ordered {
         values.put("lab.application", application);
         values.put("lab.profile", profile);
         values.put("lab.label", label);
-        values.put("greeting", "hello from memory resource");
+        values.put("greeting", properties.getGreeting());
         values.put("demo.timeout", 30);
         values.put("demo.debug", true);
         environment.add(new PropertySource("memory", values));
