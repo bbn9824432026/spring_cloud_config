@@ -8,12 +8,11 @@
 | `POST /encrypt` | Encrypts a plaintext request body | Produce `{cipher}` values |
 | `POST /decrypt` | Decrypts a cipher text or request body | Verify or diagnose a cipher |
 | `{cipher}<text>` | Marks a property for server-side decryption | Keep secrets out of `/greeting` responses |
-| `{plain}<text>` | Tells the server to leave plaintext unchanged | Mark an explicit non-secret |
 | `spring.cloud.config.server.encrypt.enabled` | Enables or disables encryption/decryption | Environment-dependent configuration |
 
 ## Task
 
-Configure a symmetric key, encrypt one value, store it as `{cipher}`, and prove `{plain}` remains unchanged.
+Configure a symmetric key, encrypt one value, and store it as `{cipher}` alongside an ordinary plaintext property.
 
 ## Code
 
@@ -31,7 +30,7 @@ greeting: hello from demo-dev.yml
 demo:
   debug: true
   secret: "{cipher}f98576a447c94adf545a4cb439b76bcb2ae6c4b67dc33115d8771edab5e5ce3d"
-  plain: "{plain}visible-value"
+  plain: "visible-value"
 ```
 
 **`demo-client/src/main/java/com/bbn/democlient/DemoClientApplication.java`**
@@ -109,7 +108,7 @@ Fix:
 demo.secret: "{cipher}f98576a447c94adf545a4cb439b76bcb2ae6c4b67dc33115d8771edab5e5ce3d"
 ```
 
-`{cipher}` marks the value for automatic decryption. `{plain}` explicitly prevents decryption and is useful for values that contain text shaped like a cipher.
+`{cipher}` marks the value for automatic decryption. In 5.1.1, ordinary plaintext properties do not need a marker. Only values beginning with `{cipher}` are decrypted. In this source version, `{plain}` is not a special property-value marker.
 
 ## Part A: Theory behind the lab
 
@@ -124,10 +123,6 @@ Send the plain value as the request body with `Content-Type: text/plain`. The re
 **`{cipher}`**
 
 When the server finds a property beginning with `{cipher}`, it decrypts it before building the environment response. The client receives plaintext, not ciphertext.
-
-**`{plain}`**
-
-It marks a value that should not be decrypted. The server removes the `{plain}` prefix and passes the remaining text through.
 
 Flow:
 
@@ -152,6 +147,6 @@ curl -u lab:lab-secret localhost:8888/demo/dev
 
 **Experiment 1 - another value.** Encrypt `another-secret` with `/encrypt`, replace `demo.secret` in `demo-dev.yml`, commit, then refresh or restart. Result: `/greeting` shows `another-secret`.
 
-**Experiment 2 - `{plain}` behavior.** Change `demo.plain` to `{plain}{cipher}looks-like-a-cipher`. Restart or refresh. Result: the client receives the literal `{cipher}looks-like-a-cipher`. Why: `{plain}` prevents nested cipher handling.
+**Experiment 2 - ordinary plaintext.** Change `demo.plain` to `another-visible-value`. Restart or refresh. Result: the client receives `another-visible-value`. Why: only `{cipher}` is intercepted in 5.1.1.
 
 **Experiment 3 - break it on purpose.** Change `encrypt.key` to a different value and restart. Call `/demo/dev`. Result: the server reports an invalid cipher and no longer exposes `demo.secret` normally. Why: ciphertext was made with the old key. Restore the old key or re-encrypt the value.

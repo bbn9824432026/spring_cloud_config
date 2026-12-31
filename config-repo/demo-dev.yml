@@ -2,4 +2,4 @@ greeting: hello from demo-dev.yml
 demo:
   debug: true
   secret: "{cipher}f98576a447c94adf545a4cb439b76bcb2ae6c4b67dc33115d8771edab5e5ce3d"
-  plain: "{plain}visible-value"
+  plain: "visible-value"
