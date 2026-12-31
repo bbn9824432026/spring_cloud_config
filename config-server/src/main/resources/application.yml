@@ -1,6 +1,9 @@
 server:
   port: 8888                        # conventional config server port
 
+encrypt:
+  key: lab-encryption-key-32-characters-long
+
 spring:
   application:
     name: config-server

@@ -46,6 +46,8 @@ class GreetingController {
 
     private final Environment env;
     private final DemoProperties props;
+    @Value("${demo.secret:missing}") // config-server decrypts {cipher} before the client receives it
+    private String secret;
 
     GreetingController(Environment env, DemoProperties props) {
         this.env = env;
@@ -57,6 +59,7 @@ class GreetingController {
         return Map.of(
                 "greeting", greeting,
                 "timeout", env.getProperty("demo.timeout", Integer.class, -1), // typed read
-                "debug", props.isDebug());
+                "debug", props.isDebug(),
+                "secret", secret);
     }
 }
