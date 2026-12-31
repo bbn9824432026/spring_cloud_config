@@ -1,0 +1,13 @@
+server:
+  port: 8888                        # conventional config server port
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native                  # serve files from disk instead of git
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:../config-repo   # relative to the module folder
