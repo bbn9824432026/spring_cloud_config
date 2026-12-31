@@ -48,21 +48,18 @@ class CustomEncryptionConfig {
         return environment -> {
             Environment result = new Environment(environment);
             for (PropertySource source : environment.getPropertySources()) {
-                result.add(new PropertySource(source.getName(),
-                        source.getSource().entrySet().stream()
-                                .collect(java.util.stream.Collectors.toMap(
-                                        Map.Entry::getKey,
-                                        entry -> {
-                                            Object value = entry.getValue();
-                                            if (value != null
-                                                    && value.toString().startsWith("{cipher}")) {
-                                                String cipher = value.toString().substring("{cipher}".length());
-                                                return locator.locate(Map.of()).decrypt(cipher);
-                                            }
-                                            return value;
-                                        },
-                                        (left, right) -> left,
-                                        java.util.LinkedHashMap::new))));
+                Map<Object, Object> values =
+                        new java.util.LinkedHashMap<>(source.getSource());
+                for (Map.Entry<Object, Object> entry : values.entrySet()) {
+                    Object value = entry.getValue();
+                    if (value != null
+                            && value.toString().startsWith("{cipher}")) {
+                        String cipher = value.toString()
+                                .substring("{cipher}".length());
+                        entry.setValue(locator.locate(Map.of()).decrypt(cipher));
+                    }
+                }
+                result.add(new PropertySource(source.getName(), values));
             }
             return result;
         };
