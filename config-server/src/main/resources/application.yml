@@ -1,6 +1,12 @@
 server:
   port: 8888                        # conventional config server port
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,busrefresh
+
 encrypt:
   key: lab-encryption-key-32-characters-long
 
@@ -12,6 +18,9 @@ lab:
 spring:
   application:
     name: config-server
+  rabbitmq:
+    host: localhost
+    port: 5672
   cloud:
     config:
       server:

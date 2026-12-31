@@ -30,7 +30,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: refresh,health,env     # health adds the config server check
+        include: refresh,health,env,busrefresh     # health adds the config server check
   endpoint:
     health:
       show-details: always          # show the configServer component
