@@ -23,6 +23,7 @@
 
     <modules>
         <module>config-server</module>
+        <module>demo-client</module>
     </modules>
 
     <dependencyManagement>

@@ -1,0 +1,13 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: demo                      # {application} sent to the server -> demo.yml
+  profiles:
+    active: dev                     # {profile} sent to the server -> demo-dev.yml
+  config:
+    import: "optional:configserver:http://localhost:8888"   # where to fetch config
+  cloud:
+    config:
+      label: main                   # {label}; ignored by the native backend
