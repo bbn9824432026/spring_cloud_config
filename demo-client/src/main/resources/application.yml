@@ -11,3 +11,9 @@ spring:
   cloud:
     config:
       label: main                   # {label}; ignored by the native backend
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: refresh            # exposes POST /actuator/refresh (hidden by default)
