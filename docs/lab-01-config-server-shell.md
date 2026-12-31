@@ -1,5 +1,68 @@
 # Lab 01 - Config server shell
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `@EnableConfigServer` | Registers config-server endpoints and repositories | On the server main class |
+| `spring.profiles.active=native` | Uses files instead of git | Local or test config |
+| `spring.cloud.config.server.native.search-locations` | Sets folders/files for the native repository | Native backend |
+| `server.port` | Sets the HTTP port | Use `8888` for config clients |
+
+## Task
+
+Create the Config Server module and serve `config-repo/application.yml`.
+
+## Code
+
+Enable the server and set the native search location:
+
+```java
+@EnableConfigServer
+@SpringBootApplication
+public class ConfigServerApplication {}
+```
+
+```yaml
+server:
+  port: 8888
+spring:
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:../config-repo
+```
+
+```yaml
+# config-repo/application.yml
+greeting: hello from shared application.yml
+```
+
+## Run
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/jdk-25.0.1
+mvn -pl config-server spring-boot:run
+curl localhost:8888/demo/default
+```
+
+Expected: JSON containing `greeting: hello from shared application.yml`.
+
+## Common mistake
+
+A wrong search location produces an empty `propertySources` array rather than a startup error.
+
+Broken:
+
+```yaml
+search-locations: file:../nope
+```
+
+Fix: use `file:../config-repo` when running from `config-server/`.
+
 ## Part A: Theory behind the lab
 
 **`@EnableConfigServer`**

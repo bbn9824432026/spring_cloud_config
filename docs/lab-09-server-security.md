@@ -1,5 +1,67 @@
 # Lab 09 - Server security [custom]
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `SecurityFilterChain` | Defines server authentication/authorization | Customize Security behavior |
+| `HttpSecurity.authorizeHttpRequests` | Applies endpoint access rules | Protect config APIs |
+| `HttpSecurity.httpBasic` | Enables Basic authentication | Simple machine authentication |
+| `UserDetailsService` | Supplies users and roles | Custom or in-memory users |
+| `PasswordEncoder` | Encodes/verifies passwords | User credentials |
+| `spring.cloud.config.username/password` | Sends client credentials | Authenticated config fetch |
+
+## Task
+
+Require HTTP Basic on `config-server` and send credentials from `demo-client`.
+
+## Code
+
+```java
+@Bean
+SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/encrypt", "/decrypt").hasRole("ADMIN")
+                    .anyRequest().authenticated())
+        .httpBasic(Customizer.withDefaults())
+        .csrf(csrf -> csrf.disable());
+    return http.build();
+}
+```
+
+```yaml
+spring:
+  cloud:
+    config:
+      username: lab
+      password: lab-secret
+```
+
+## Run
+
+```bash
+mvn -pl config-server spring-boot:run
+mvn -pl demo-client spring-boot:run
+curl -i localhost:8888/demo/dev
+curl -i -u lab:lab-secret localhost:8888/demo/dev
+curl localhost:8081/greeting
+```
+
+Expected: anonymous `401`, authenticated `200`, client greeting `timeout: 5`.
+
+## Common mistake
+
+The client credentials must match the server user exactly.
+
+Broken:
+
+```yaml
+username: wrong
+password: wrong
+```
+
+Fix: use `lab` and `lab-secret`, or replace `UserDetailsService`.
+
 ## Part A: Theory behind the lab
 
 By default Spring Security is absent until the Security starter is added. After adding it, Boot creates a Basic-auth security chain. We replace that with our own `SecurityFilterChain`.

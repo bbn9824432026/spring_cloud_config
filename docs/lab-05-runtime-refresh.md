@@ -1,5 +1,66 @@
 # Lab 05 - Runtime refresh
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `POST /actuator/refresh` | Re-fetches config and rebinds/refreshes beans | Runtime config change |
+| `management.endpoints.web.exposure.include=refresh` | Exposes the refresh endpoint | Allow HTTP refresh |
+| `@RefreshScope` | Rebuild bean after refresh | Beans copying `@Value` config |
+| `@ConfigurationProperties` | Rebinds typed settings | Grouped config |
+| `Environment.getProperty` | Reads current Environment values | Call-time typed reads |
+
+## Task
+
+Expose refresh and update greeting, timeout, and debug without restarting.
+
+## Code
+
+```java
+@RefreshScope
+@RestController
+class GreetingController {}
+```
+
+```java
+@ConfigurationProperties(prefix = "demo")
+class DemoProperties {}
+```
+
+```yaml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: refresh
+```
+
+## Run
+
+```bash
+mvn -pl config-server spring-boot:run
+mvn -pl demo-client spring-boot:run
+curl localhost:8081/greeting
+git commit config-repo/demo-dev.yml -m "change config"
+curl -X POST localhost:8081/actuator/refresh
+curl localhost:8081/greeting
+```
+
+Expected: the refresh response lists changed keys and the next greeting call shows new values.
+
+## Common mistake
+
+`@Value` fields do not update unless their bean is in `@RefreshScope`.
+
+Broken:
+
+```java
+@RestController
+class GreetingController {}
+```
+
+Fix: add `@RefreshScope` above the bean.
+
 ## Part A: Theory behind the lab
 
 By default the client reads the server **once, at startup**. Changing the config later changes nothing in a running client. Refresh fixes that without a restart.

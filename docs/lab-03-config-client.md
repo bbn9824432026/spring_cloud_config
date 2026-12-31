@@ -1,5 +1,68 @@
 # Lab 03 - Config client
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `spring.config.import=optional:configserver:<url>` | Imports remote config before bean creation | Config client startup |
+| `spring.application.name` | Selects `{application}` config | Every client |
+| `spring.profiles.active` | Selects `{profile}` config | Environment-specific values |
+| `spring.cloud.config.label` | Selects `{label}` config | Git branch/tag |
+| `@Value("${key:default}")` | Injects a property with fallback | One field |
+| `Environment.getProperty` | Reads typed properties at call time | Dynamic or typed reads |
+
+## Task
+
+Create `demo-client`, import server config, and expose `/greeting`.
+
+## Code
+
+```yaml
+spring:
+  application:
+    name: demo
+  profiles:
+    active: dev
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  cloud:
+    config:
+      label: main
+```
+
+```java
+@Value("${greeting:no greeting}")
+private String greeting;
+
+env.getProperty("demo.timeout", Integer.class, -1)
+```
+
+## Run
+
+```bash
+mvn -pl config-server spring-boot:run
+mvn -pl demo-client spring-boot:run
+curl localhost:8081/greeting
+```
+
+Expected:
+
+```json
+{"greeting":"hello from demo-dev.yml","timeout":30,"debug":true}
+```
+
+## Common mistake
+
+Using `optional:` hides server failures and starts with defaults.
+
+Broken/weak import:
+
+```yaml
+spring.config.import: "optional:configserver:http://localhost:9999"
+```
+
+Fix the URL or remove `optional:` when remote config is required.
+
 ## Part A: Theory behind the lab
 
 **`spring.config.import=optional:configserver:<url>`**

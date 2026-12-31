@@ -1,5 +1,69 @@
 # Lab 08 - Client resilience
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `spring.config.import=configserver:<url>` | Makes server config required | Strict startup |
+| `spring.cloud.config.fail-fast` | Stops startup after fetch failure | Required config |
+| `spring.cloud.config.retry.enabled` | Enables retries | Server may start later |
+| `spring.cloud.config.retry.max-attempts` | Bounds retry count | Control startup delay |
+| `spring.cloud.config.request-read-timeout` | Sets response wait time | Hung server |
+| `/actuator/health` | Reports config-server status | Monitoring |
+
+## Task
+
+Make config loading fail fast and retry, and expose config health.
+
+## Code
+
+```yaml
+spring:
+  config:
+    import: "configserver:http://localhost:8888"
+  cloud:
+    config:
+      fail-fast: true
+      request-read-timeout: 5000
+      retry:
+        enabled: true
+        max-attempts: 4
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+```
+
+## Run
+
+```bash
+mvn -pl demo-client spring-boot:run
+```
+
+Expected with the server down: repeated fetching, then `ConfigClientFailFastException`, exit `1`.
+
+Expected with the server up:
+
+```bash
+curl localhost:8081/actuator/health
+```
+
+`clientConfigServer.status=UP`.
+
+## Common mistake
+
+`retry.max-attempts` without `retry.enabled=true` performs no retry.
+
+Broken:
+
+```yaml
+retry:
+  max-attempts: 4
+```
+
+Fix: add `enabled: true`.
+
 ## Part A: Theory behind the lab
 
 Until now the client used `optional:`, so a dead server was silently ignored (Lab 3). Here we make the client strict.

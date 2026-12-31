@@ -1,5 +1,49 @@
 # Lab 07 - Overrides
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `spring.cloud.config.server.overrides` | Adds a property source above server files | Force an operator value globally |
+
+## Task
+
+Add a server override for `demo.timeout`.
+
+## Code
+
+```yaml
+spring:
+  cloud:
+    config:
+      server:
+        overrides:
+          demo.timeout: 5
+```
+
+## Run
+
+```bash
+mvn -pl config-server spring-boot:run
+mvn -pl demo-client spring-boot:run
+curl localhost:8081/greeting
+curl localhost:8888/demo/dev
+```
+
+Expected: the client and server response show `demo.timeout=5`.
+
+## Common mistake
+
+Do not expect the server override to beat command-line or JVM properties.
+
+Broken expectation:
+
+```bash
+java -Ddemo.timeout=77 -jar demo-client.jar
+```
+
+Fix: accept the Boot precedence: command line/system properties/environment variables beat server config.
+
 ## Part A: Theory behind the lab
 
 **`spring.cloud.config.server.overrides`**

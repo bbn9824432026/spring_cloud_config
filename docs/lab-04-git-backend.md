@@ -1,5 +1,57 @@
 # Lab 04 - Git backend
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `spring.cloud.config.server.git.uri` | Repository URI | Git backend |
+| `...git.search-paths` | Folder holding config files | Config outside repo root |
+| `...git.default-label` | Default branch/tag | Missing client label |
+| `...git.clone-on-start` | Clone during startup | Fail bad repository settings early |
+| `...git.refresh-rate` | Seconds between repository fetches | Control fetch cost |
+| `/{label}/{app}-{profile}.yml` | Read config from a branch/tag | Git label selection |
+
+## Task
+
+Switch the server from native storage to a separate git clone.
+
+## Code
+
+```yaml
+spring:
+  cloud:
+    config:
+      server:
+        git:
+          uri: file:${user.dir}/../config-clone
+          search-paths: config-repo
+          default-label: main
+          clone-on-start: true
+          refresh-rate: 0
+```
+
+Setup:
+
+```bash
+git clone . config-clone
+```
+
+## Run
+
+```bash
+mvn -pl config-server spring-boot:run
+curl localhost:8888/demo/dev
+curl localhost:8888/main/demo-dev.yml
+```
+
+Expected: JSON `version` is a commit id; YAML comes from `config-clone/config-repo`.
+
+## Common mistake
+
+Pointing `git.uri` at the main working repository can move its branch or discard safety assumptions. A bare repository fails with `No .git`.
+
+Fix: use a separate normal clone or a real remote URL.
+
 ## Part A: Theory behind the lab
 
 **Default behaviour:** the server's default backend is git. Lab 1 switched it off with `native`; now we remove that profile and set the git properties.

@@ -1,5 +1,64 @@
 # Lab 06 - Refresh events and ContextRefresher [custom]
 
+## APIs
+
+| API | What it does | When to use it |
+|---|---|---|
+| `EnvironmentChangeEvent` | Announces changed Environment keys | React after config values change |
+| `RefreshScopeRefreshedEvent` | Announces refresh-scope completion | Run code after scoped beans are destroyed |
+| `@EventListener` | Registers an event listener method | Custom reaction |
+| `@Order` | Orders listeners for the same event | Deterministic listener sequence |
+| `ContextRefresher.refresh()` | Performs a full refresh | Custom refresh trigger |
+| `ContextRefresher.refreshEnvironment()` | Rebinds Environment only | Refresh without rebuilding scoped beans |
+
+## Task
+
+Add listeners and endpoints that call `ContextRefresher`.
+
+## Code
+
+```java
+@EventListener
+@Order(1)
+void onEnvironmentChange(EnvironmentChangeEvent event) {
+    log.info("changed={}", event.getKeys());
+}
+
+@PostMapping("/refresh-now")
+Set<String> refreshNow() {
+    return refresher.refresh();
+}
+```
+
+## Run
+
+```bash
+mvn -pl config-server spring-boot:run
+mvn -pl demo-client spring-boot:run
+git commit config-repo/demo-dev.yml -m "change greeting"
+curl -X POST localhost:8081/refresh-now
+```
+
+Expected listener log order:
+
+```text
+[1] environment changed: [config.client.version, greeting]
+[2] audit: 2 key(s) changed
+[3] refresh scope refreshed, name=__refreshAll__
+```
+
+## Common mistake
+
+`refreshEnvironment()` does not rebuild `@RefreshScope` beans.
+
+Broken assumption:
+
+```java
+refresher.refreshEnvironment(); // expected @Value to update
+```
+
+Fix: use `refresh()` for a complete refresh.
+
 ## Part A: Theory behind the lab
 
 A refresh publishes Spring events. Listen to them to run your own code after config changes (clear a cache, resize a pool, log an audit line).
