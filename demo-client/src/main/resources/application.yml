@@ -13,6 +13,8 @@ spring:
       label: main                   # {label}; ignored by the native backend
       username: lab                 # HTTP Basic user sent to the config server
       password: lab-secret          # password sent with every config request
+      headers:
+        X-Lab-Client: demo-client-16 # custom header sent with config-server requests
       fail-fast: true               # treat a failed fetch as fatal and enable retry
       request-read-timeout: 5000    # ms to wait for the response
       retry:
